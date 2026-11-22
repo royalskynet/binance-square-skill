@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lint, body, skips } from './lint.mjs';
+import { lint, body } from './lint.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OFFICIAL = join(ROOT, 'vendor/binance-skills-hub/skills/binance/square-post/scripts/post-text.mjs');
@@ -21,17 +21,13 @@ if (!file) {
   process.exit(2);
 }
 const md = readFileSync(file, 'utf8');
-if (!/^status:[^\S\r\n]*\w+[^\S\r\n]*\r?$/m.test(md)) {
-  console.error('草稿缺少有效的 status: 狀態行；請先加入 status: draft，尚未發文');
-  process.exit(1);
-}
 if (/^status:\s*posted/m.test(md)) {
   console.error('這份已經發過了');
   process.exit(1);
 }
 
 const text = body(md);
-const errors = lint(text, { skip: skips(md) });
+const errors = lint(text);
 if (errors.length) {
   errors.forEach((e) => console.error(`✗ ${e}`));
   process.exit(1);
